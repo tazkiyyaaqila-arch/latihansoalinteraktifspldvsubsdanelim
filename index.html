@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Interaktif SPLDV - Kelas VIII</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#202638;--muted:#687287;--accent:#5267d8;--soft:#edf0ff;--border:#dfe3ed;--panel:#f1f3f8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding:22px 14px}
+main{max-width:760px;margin:auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--muted)}
+h1{font-size:27px;margin:7px 0}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:13px}
+.stat b{font-size:19px}
+.stat span{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.primary,.secondary{border:0;border-radius:11px;padding:13px 17px;font-size:15px;font-weight:700;cursor:pointer}
+.primary{background:var(--accent);color:white}
+.secondary{background:white;border:1px solid var(--border);color:var(--text)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary:focus-visible,.secondary:focus-visible,.choice:focus-visible,.num:focus-visible{outline:3px solid #9aa8ff;outline-offset:2px}
+.full{width:100%}
+ul{padding-left:22px;line-height:1.8}
+.bar{height:9px;border-radius:20px;background:var(--panel);overflow:hidden}
+.bar div{height:100%;background:var(--accent);transition:width .2s}
+.nav{display:flex;flex-wrap:wrap;gap:8px}
+.num{width:36px;height:36px;border:1px solid var(--border);border-radius:9px;background:var(--card);cursor:pointer}
+.num.active{background:var(--accent);border-color:var(--accent);color:white}
+.num.done{border-color:var(--accent);color:var(--accent)}
+.choice{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--border);border-radius:12px;padding:13px;margin-top:10px;background:white;color:var(--text);font-size:15px;cursor:pointer}
+.choice.selected{border:2px solid var(--accent);background:var(--soft)}
+.letter{width:31px;height:31px;display:grid;place-items:center;border-radius:8px;background:var(--panel);font-weight:bold;flex-shrink:0}
+.equation{background:var(--panel);padding:15px;border-radius:10px;text-align:center;white-space:pre-line;font-family:Georgia,serif;font-size:19px;margin-top:14px}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.result-score{font-size:54px;font-weight:800;color:var(--accent);margin:18px 0 5px}
+.review-item{background:var(--panel);border-radius:11px;padding:13px;font-size:14px;line-height:1.55}
+[hidden]{display:none!important}
+@media(max-width:480px){body{padding:16px 11px}h1{font-size:23px}.panel{padding:15px}.row{gap:7px}.primary,.secondary{padding:12px 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><div class="eyebrow">MATEMATIKA • KELAS VIII SMP</div><h1>Kuis SPLDV</h1><div class="muted">Sistem Persamaan Linear Dua Variabel</div></div>
+ <div style="font-size:38px" aria-hidden="true">📐</div>
+</header>
+<div class="stats">
+ <div class="stat"><b>9</b><span>Soal</span></div>
+ <div class="stat"><b>A–C</b><span>Pilihan</span></div>
+ <div class="stat"><b>100</b><span>Nilai maksimal</span></div>
+</div>
+<section id="welcome" class="panel">
+ <h2>Selamat datang! 👋</h2>
+ <p class="muted">Kerjakan latihan SPLDV berikut dengan teliti. Pilih jawaban yang paling tepat pada setiap soal.</p>
+ <div style="background:var(--panel);padding:14px;border-radius:11px">
+  <b>Petunjuk pengerjaan</b>
+  <ul>
+   <li>Terdapat 9 soal pilihan ganda.</li>
+   <li>Pilih satu jawaban A, B, atau C.</li>
+   <li>Kamu bisa berpindah soal dan mengubah jawaban.</li>
+   <li>Nilai dan pembahasan muncul setelah dikumpulkan.</li>
+  </ul>
+ </div>
+ <button id="begin" class="primary full">Mulai mengerjakan →</button>
+</section>
+<section id="working" hidden>
+ <div style="display:flex;justify-content:space-between;margin-bottom:9px"><b id="counter">Soal 1 dari 9</b><span id="answered" class="muted">0/9 terjawab</span></div>
+ <div class="bar"><div id="fill" style="width:0%"></div></div>
+ <div id="navigation" class="nav" style="margin:14px 0"></div>
+ <div class="panel">
+  <div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:bold;color:var(--muted);margin-bottom:13px"><span id="category">PEMAHAMAN KONSEP</span><span id="index">01/09</span></div>
+  <div id="prompt" style="font-size:19px;font-weight:700;line-height:1.5"></div>
+  <div id="formula" class="equation" hidden></div>
+  <div id="options" style="margin-top:12px"></div>
+  <p class="muted" style="font-size:12px;margin-top:16px">Pilih salah satu jawaban.</p>
+ </div>
+ <div class="row" style="margin-top:14px">
+  <button id="back" class="secondary">← Sebelumnya</button>
+  <button id="forward" class="primary">Selanjutnya →</button>
+ </div>
+ <button id="submit" class="secondary full" style="margin-top:10px">Kumpulkan jawaban</button>
+</section>
+<section id="results" hidden>
+ <div class="panel" style="text-align:center">
+  <div style="font-size:42px">🏆</div><h2>Kuis selesai!</h2>
+  <div id="finalscore" class="result-score">0</div><div class="muted">Nilai akhir</div>
+  <div class="stats" style="margin-top:18px">
+   <div class="stat"><b id="right">0</b><span>Benar</span></div>
+   <div class="stat"><b id="incorrect">0</b><span>Salah/kosong</span></div>
+   <div class="stat"><b>9</b><span>Total soal</span></div>
+  </div>
+  <p id="message" style="font-weight:700"></p>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <h3>Kunci jawaban dan pembahasan</h3>
+  <div id="explanations" style="display:flex;flex-direction:column;gap:10px"></div>
+ </div>
+ <button id="again" class="primary full" style="margin-top:14px">↻ Ulangi kuis</button>
+</section>
+<p class="muted" style="text-align:center;font-size:12px">Tetap semangat belajar matematika! 🌟</p>
+</main>
+<script>
+const questions=[
+{cat:'DEFINISI SPLDV',q:'Apa yang dimaksud dengan Sistem Persamaan Linear Dua Variabel (SPLDV)?',o:['Sistem persamaan yang terdiri atas dua persamaan linear dan memiliki dua variabel.','Sistem persamaan yang terdiri atas satu persamaan dan memiliki dua variabel.','Sistem persamaan yang terdiri atas tiga persamaan dan memiliki satu variabel.'],a:0,e:'SPLDV adalah sistem yang terdiri atas dua persamaan linear dengan dua variabel, biasanya x dan y.'},
+{cat:'DEFINISI METODE SUBSTITUSI',q:'Metode substitusi dalam menyelesaikan SPLDV adalah metode yang dilakukan dengan cara ....',o:['Menghilangkan salah satu variabel dengan menjumlahkan atau mengurangkan kedua persamaan.','Mengganti salah satu variabel dengan bentuk yang setara dari persamaan lainnya.','Mengalikan kedua persamaan dengan bilangan yang sama tanpa menghilangkan variabel.'],a:1,e:'Substitusi berarti mengganti salah satu variabel dengan bentuk yang setara dari persamaan lainnya.'},
+{cat:'DEFINISI METODE ELIMINASI',q:'Metode eliminasi dalam menyelesaikan SPLDV adalah metode yang dilakukan dengan cara ....',o:['Mengganti salah satu variabel dengan nilai dari persamaan lainnya.','Membagi kedua persamaan dengan konstanta yang tersedia.','Menghilangkan salah satu variabel melalui operasi penjumlahan atau pengurangan kedua persamaan.'],a:2,e:'Eliminasi dilakukan dengan menyamakan koefisien, kemudian menjumlahkan atau mengurangkan persamaan agar salah satu variabel hilang.'},
+{cat:'METODE ELIMINASI',q:'Diketahui jumlah dua bilangan adalah 8, sedangkan selisih kedua bilangan tersebut adalah 2. Jika bilangan pertama adalah x dan bilangan kedua adalah y, berapakah nilai x dan y?',o:['x = 5 dan y = 3','x = 3 dan y = 5','x = 4 dan y = 4'],a:0,e:'x + y = 8 dan x − y = 2. Jumlahkan kedua persamaan sehingga 2x = 10, diperoleh x = 5. Maka y = 3.'},
+{cat:'METODE ELIMINASI',q:'Diketahui 2x + 3y = 13 dan x + y = 5. Dengan menggunakan metode eliminasi, nilai x dan y yang tepat adalah ....',o:['x = 1 dan y = 4','x = 2 dan y = 3','x = 3 dan y = 2'],a:1,e:'Kalikan persamaan kedua dengan 2: 2x + 2y = 10. Kurangkan dari persamaan pertama, diperoleh y = 3. Kemudian x = 2.'},
+{cat:'METODE SUBSTITUSI',q:'Harga satu buku tulis adalah Rp4.000. Rina membeli 2 buku tulis dan 1 pensil dengan total harga Rp11.000. Berapakah harga satu pensil?',o:['Rp2.000','Rp3.000','Rp4.000'],a:1,e:'Misalkan harga pensil y. Maka 2(4.000) + y = 11.000. Jadi y = Rp3.000.'},
+{cat:'METODE SUBSTITUSI',q:'Diketahui 2x + y = 11 dan x + y = 7. Dari persamaan kedua diperoleh y = 7 − x. Jika disubstitusikan ke persamaan pertama, berapakah nilai x dan y?',o:['x = 4 dan y = 3','x = 3 dan y = 4','x = 5 dan y = 2'],a:0,e:'2x + (7 − x) = 11. Diperoleh x = 4. Selanjutnya y = 7 − 4 = 3.'},
+{cat:'SOAL CERITA • SUBSTITUSI',q:'Rina membeli 2 buku tulis dan 1 pensil dengan harga Rp11.000. Harga satu buku tulis adalah Rp4.000. Berapakah harga satu pensil?',o:['Rp2.000','Rp3.000','Rp4.000'],a:1,e:'Misalkan harga pensil y. Maka 2(4.000) + y = 11.000. Jadi y = Rp3.000.'},
+{cat:'SOAL CERITA • ELIMINASI',q:'Di sebuah toko, 2 roti dan 1 susu berharga Rp13.000. Sedangkan 1 roti dan 2 susu berharga Rp14.000. Berapakah harga satu roti dan satu susu secara berurutan?',o:['Rp4.000 dan Rp5.000','Rp5.000 dan Rp4.000','Rp6.000 dan Rp3.000'],a:0,e:'Model: 2x + y = 13.000 dan x + 2y = 14.000. Kalikan persamaan kedua dengan 2 lalu kurangkan persamaan pertama: 3y = 15.000, sehingga y = 5.000 dan x = 4.000.'}
+];
+let pos=0,answers=Array(9).fill(null);
+const $=id=>document.getElementById(id),letters=['A','B','C'];
+function screen(id){['welcome','working','results'].forEach(s=>$(s).hidden=s!==id)}
+function render(){
+ const q=questions[pos],done=answers.filter(v=>v!==null).length;
+ $('counter').textContent=`Soal ${pos+1} dari 9`;$('index').textContent=`${String(pos+1).padStart(2,'0')}/09`;
+ $('answered').textContent=`${done}/9 terjawab`;$('fill').style.width=(done/9*100)+'%';
+ $('category').textContent=q.cat;$('prompt').textContent=q.q;
+ $('formula').hidden=!q.eq;$('formula').textContent=q.eq||'';
+ $('options').replaceChildren();
+ q.o.forEach((option,i)=>{
+  const b=document.createElement('button');b.className='choice'+(answers[pos]===i?' selected':'');b.type='button';b.setAttribute('aria-pressed',answers[pos]===i?'true':'false');
+  const l=document.createElement('span');l.className='letter';l.textContent=letters[i];
+  const t=document.createElement('span');t.textContent=option;b.append(l,t);
+  b.addEventListener('click',()=>{answers[pos]=i;render()});$('options').append(b);
+ });
+ $('navigation').replaceChildren();
+ questions.forEach((_,i)=>{const b=document.createElement('button');b.className='num'+(pos===i?' active':answers[i]!==null?' done':'');b.textContent=i+1;b.setAttribute('aria-label','Ke soal '+(i+1));b.addEventListener('click',()=>{pos=i;render()});$('navigation').append(b)});
+ $('back').disabled=pos===0;$('forward').disabled=pos===8;$('forward').textContent=pos===8?'Soal terakhir':'Selanjutnya →';
+}
+$('begin').addEventListener('click',()=>{screen('working');render()});
+$('back').addEventListener('click',()=>{if(pos>0){pos--;render()}});
+$('forward').addEventListener('click',()=>{if(pos<8){pos++;render()}});
+$('submit').addEventListener('click',()=>{
+ const missing=answers.filter(a=>a===null).length;
+ if(missing&&!confirm(`Masih ada ${missing} soal yang belum dijawab. Tetap kumpulkan?`))return;
+ const count=answers.filter((a,i)=>a===questions[i].a).length,score=Math.round(count/9*100);
+ $('finalscore').textContent=score;$('right').textContent=count;$('incorrect').textContent=9-count;
+ $('message').textContent=score>=80?'Hebat! Pemahamanmu sangat baik.':score>=60?'Bagus! Terus tingkatkan kemampuanmu.':'Tetap semangat! Pelajari kembali pembahasannya.';
+ $('explanations').replaceChildren();
+ questions.forEach((q,i)=>{
+  const box=document.createElement('div');box.className='review-item';
+  const h=document.createElement('b');h.textContent=`Soal ${i+1} — ${answers[i]===q.a?'✓ Benar':'✗ Belum tepat'}`;
+  const a=document.createElement('p');a.textContent=`Jawaban benar: ${letters[q.a]}. ${q.o[q.a]}`;
+  const e=document.createElement('p');e.className='muted';e.textContent=q.e;
+  box.append(h,a,e);$('explanations').append(box);
+ });
+ screen('results');window.scrollTo({top:0,behavior:'smooth'});
+});
+$('again').addEventListener('click',()=>{pos=0;answers=Array(9).fill(null);screen('welcome');window.scrollTo({top:0,behavior:'smooth'})});
+</script>
+</body>
+</html>
